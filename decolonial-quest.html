@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Decolonial Quest</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<style>
+:root{--teal:#2a4d50;--dk:#1b3436;--orange:#e76f51;--gold:#e9c46a;--white:#fff;box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%}
+body{margin:0;min-height:100%;background:var(--teal);color:var(--white);font-family:'Press Start 2P','Courier New',monospace;line-height:1.7;
+  display:flex;align-items:center;justify-content:center;padding:16px}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.1) 0 1px,transparent 1px 3px)}
+#scene{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:0}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
+.cabinet{position:relative;z-index:2;width:min(100%,780px);background:rgba(27,52,54,.94);border:6px solid var(--gold);box-shadow:10px 10px 0 var(--orange);padding:22px}
+.hud{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;font-size:10px;margin-bottom:8px}
+.pips{display:flex;gap:6px}.pip{width:16px;height:16px;border:3px solid var(--gold)}
+.pip.done{background:var(--gold)}.pip.now{background:var(--orange);border-color:var(--orange)}
+.score{font-size:11px;color:var(--gold)}.score span{display:inline-block}.bump{animation:bump .4s steps(4)}
+@keyframes bump{50%{transform:scale(1.5);color:var(--orange)}}
+#mute{font:inherit;font-size:10px;color:var(--white);background:transparent;border:3px solid var(--white);padding:8px 10px;cursor:pointer}
+h1,h2{margin:0 0 18px;font-weight:400;line-height:1.5}
+h1{font-size:clamp(20px,5vw,30px);color:var(--gold);text-shadow:4px 4px 0 var(--orange)}
+h2{font-size:clamp(14px,3.4vw,18px)}
+.who{display:inline-block;background:var(--orange);color:var(--dk);font-size:9px;padding:6px 10px;margin-bottom:14px}
+p{font-size:clamp(10px,2.4vw,12px);margin:0 0 18px}
+/* characters */
+.stage{display:flex;justify-content:space-around;align-items:flex-end;padding-top:64px;border-bottom:8px solid var(--orange);margin-bottom:18px}
+.fig{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px}
+.spr{width:clamp(58px,17vw,96px);aspect-ratio:16/22;image-rendering:pixelated;animation:bob 1s steps(2) infinite}
+#f1 .spr{animation-delay:.3s}#f2 .spr{animation-delay:.6s}
+.nm{font-size:8px;color:var(--gold)}
+.bub{display:none;position:absolute;bottom:100%;left:50%;transform:translateX(-50%);max-width:150px;margin-bottom:6px;background:var(--white);color:var(--dk);
+  border:3px solid var(--gold);font-size:8px;line-height:1.5;padding:6px 8px;text-align:center}
+#f0 .bub{left:0;transform:none}#f2 .bub{left:auto;right:0;transform:none}
+.bub.on{display:block;animation:pop .3s steps(3)}
+@keyframes pop{from{margin-bottom:-6px}}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.fig.hop{animation:hop .8s steps(8)}.fig.lr{animation:lr .8s steps(8)}.fig.ll{animation:ll .8s steps(8)}.fig.shake{animation:shake .5s steps(6)}
+@keyframes hop{30%,60%{transform:translateY(-34px)}}
+@keyframes lr{40%,60%{transform:translateX(22px) rotate(0)}}
+@keyframes ll{40%,60%{transform:translateX(-22px)}}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+/* quiz */
+.opts{display:grid;gap:14px;margin-top:8px}
+.opt,.btn{font:inherit;font-size:clamp(10px,2.3vw,12px);line-height:1.8;text-align:left;cursor:pointer;color:var(--dk);background:var(--white);
+  border:4px solid var(--white);padding:16px;min-height:72px;box-shadow:6px 6px 0 var(--gold)}
+.btn{text-align:center;min-height:0;background:var(--gold);border-color:var(--gold);box-shadow:6px 6px 0 var(--orange)}
+.opt:hover,.btn:hover{transform:translate(-2px,-2px)}.opt:active,.btn:active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--gold)}
+.opt:focus-visible,.btn:focus-visible,#mute:focus-visible{outline:4px solid var(--orange);outline-offset:4px}
+.opt.right{background:var(--gold);border-color:var(--gold)}.opt.wrong{background:var(--orange);border-color:var(--orange)}.opt[disabled]{cursor:default;transform:none}
+.blink{animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:0}}
+.over h1{color:var(--orange);text-shadow:4px 4px 0 var(--gold)}
+.win-text{font-size:clamp(11px,2.8vw,14px);line-height:2;color:var(--gold)}
+.hidden{display:none}
+.float,.banner{position:fixed;z-index:7;pointer-events:none;color:var(--gold);text-shadow:3px 3px 0 var(--dk)}
+.float{font-size:14px;transform:translate(-50%,-50%);animation:rise .9s steps(9) forwards}
+@keyframes rise{to{transform:translate(-50%,-140px);opacity:0}}
+.banner{white-space:pre-line;left:50%;top:16%;transform:translateX(-50%);font-size:clamp(14px,4vw,24px);text-align:center;animation:fade 1.5s steps(8) forwards}
+@keyframes fade{0%{opacity:0}15%,70%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.blink,.spr,.fig{animation:none!important}.opt:hover{transform:none}}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<main class="cabinet">
+  <div class="hud">
+    <div class="pips" id="pips" aria-label="Progress"></div>
+    <div class="score" aria-live="polite">SCORE <span id="score">0000</span></div>
+    <button id="mute" type="button" aria-pressed="false">SOUND: ON</button>
+  </div>
+
+  <!-- THREE CHARACTERS: Balochi (left), African (centre), Sindhi (right). Sprites are drawn in the script. -->
+  <div class="stage" aria-hidden="true">
+    <div class="fig" id="f0"><div class="bub" id="b0"></div><canvas class="spr" id="s0" width="16" height="22"></canvas><span class="nm">BALOCHI</span></div>
+    <div class="fig" id="f1"><div class="bub" id="b1"></div><canvas class="spr" id="s1" width="16" height="22"></canvas><span class="nm">AFRICAN</span></div>
+    <div class="fig" id="f2"><div class="bub" id="b2"></div><canvas class="spr" id="s2" width="16" height="22"></canvas><span class="nm">SINDHI</span></div>
+  </div>
+
+  <!-- TITLE SCREEN (the click is needed: browsers only allow audio after a user action) -->
+  <section id="screen-title">
+    <h1>DECOLONIAL QUEST</h1>
+    <p>Five levels. One life. Answer them all to win.</p>
+    <p class="blink">Press start to play</p>
+    <button class="btn" id="start" type="button">START</button>
+  </section>
+  <section id="screen-quiz" class="hidden" aria-live="polite">
+    <span class="who" id="who"></span>
+    <h2 id="question"></h2>
+    <div class="opts" id="opts"></div>
+    <p style="margin-top:18px;font-size:9px;opacity:.8">Tip: press 1 or 2 on your keyboard.</p>
+  </section>
+  <section id="screen-over" class="hidden over">
+    <h1>GAME OVER</h1>
+    <p>That one was the colonial answer. Score: <span id="overScore">0000</span>. Try again.</p>
+    <button class="btn" id="retry" type="button">TRY AGAIN</button>
+  </section>
+  <section id="screen-win" class="hidden">
+    <h1>YOU WIN!</h1>
+    <p id="finalScore" style="color:var(--orange)"></p>
+    <p class="win-text">You have decolonized your mind! 🍡 CLAIM YOUR FREE MARSHMALLOW AT THE FRONT! 🍡</p>
+    <button class="btn" id="again" type="button">PLAY AGAIN</button>
+  </section>
+</main>
+
+<script>
+/* ============================================================
+   QUESTIONS. Edit freely. ok:true marks the correct answer
+   (button positions are shuffled each time).
+   lvl = level name (also picks the background scene, 0 to 4)
+   host = which character asks (0 Balochi, 1 African, 2 Sindhi)
+   ============================================================ */
+const QUESTIONS = [
+ {lvl:"SUNSET COAST", who:"SMITH", host:0, line:"Whose story is it?",
+  q:"Who should tell the story of the Sheedi community?",
+  a:[{t:"The Sheedi community, in its own voice.",ok:true},{t:"Only colonial officials and their records.",ok:false}]},
+ {lvl:"SHRINE AT NIGHT", who:"SANTOS", host:1, line:"Many ways of knowing!",
+  q:"Sufi, African and nature knowledge live side by side at the Mela. What is this called?",
+  a:[{t:"An Ecology of Knowledges.",ok:true},{t:"Epistemicide.",ok:false}]},
+ {lvl:"THE BAZAAR", who:"ANZALDÚA", host:2, line:"Our words mix!",
+  q:"Swahili chants mix with Sindhi and Balochi words. What does this mix show?",
+  a:[{t:"A living borderland that resists erasure.",ok:true},{t:"A mistake that should be corrected.",ok:false}]},
+ {lvl:"CROCODILE POND", who:"SHEEDI EPISTEMES", host:0, line:"Mind the crocodiles!",
+  q:"At Manghopir, how are the crocodiles seen?",
+  a:[{t:"As sacred beings to respect.",ok:true},{t:"As a resource to use up.",ok:false}]},
+ {lvl:"BONFIRE DUNES", who:"GIROUX", host:1, line:"Teach me the drum!",
+  q:"How do elders pass drumming and songs to the young?",
+  a:[{t:"Through community practice, outside school.",ok:true},{t:"Only through state textbooks.",ok:false}]}
+];
+
+/* ============================================================
+   AUDIO FILES (optional). By default every sound is synthesized
+   with the Web Audio API. To use your own files, save this HTML
+   next to them and fill in the names, e.g. music:"theme.mp3".
+   "" keeps the built-in sound.
+   ============================================================ */
+const AUDIO_FILES = { music:"", coin:"", buzz:"", win:"" };
+
+let ctx=null, master=null, muted=false, musicTimer=null, nextTime=0, step=0, fileMusic=null, transpose=0;
+function initAudio(){ if(ctx) return; const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+  ctx=new AC(); master=ctx.createGain(); master.gain.value=muted?0:.5; master.connect(ctx.destination); }
+function tone(type,f,t,d,v,end){ if(!ctx) return; const o=ctx.createOscillator(),g=ctx.createGain(); o.type=type; o.frequency.setValueAtTime(f,t);
+  if(end) o.frequency.exponentialRampToValueAtTime(end,t+d); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(v,t+.01);
+  g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g); g.connect(master); o.start(t); o.stop(t+d+.02); }
+const hz=n=>440*Math.pow(2,(n-69)/12);
+/* Background chiptune: square lead + triangle bass. The key changes every level (transpose). */
+const LEAD=[69,0,72,0,76,0,72,0,74,0,72,0,69,0,67,0,69,0,72,0,76,0,79,0,76,0,74,0,72,0,0,0], BASS=[45,41,43,45], STEP=.17;
+function schedule(){ while(nextTime<ctx.currentTime+.25){ const l=LEAD[step%LEAD.length];
+  if(l) tone("square",hz(l+transpose),nextTime,STEP*.8,.035);
+  if(step%2===0) tone("triangle",hz(BASS[Math.floor(step/8)%4]+transpose),nextTime,STEP*1.6,.07);
+  nextTime+=STEP; step++; } }
+function startMusic(){
+  if(AUDIO_FILES.music){ if(!fileMusic){ fileMusic=new Audio(AUDIO_FILES.music); fileMusic.loop=true; fileMusic.volume=.4; } fileMusic.muted=muted; fileMusic.play().catch(()=>{}); return; }
+  if(!ctx||musicTimer) return; nextTime=ctx.currentTime+.05; step=0; musicTimer=setInterval(schedule,60); }
+function playFile(s){ const a=new Audio(s); a.muted=muted; a.play().catch(()=>{}); }
+function sfxCoin(){ if(AUDIO_FILES.coin) return playFile(AUDIO_FILES.coin); if(!ctx) return; const t=ctx.currentTime; tone("square",hz(83),t,.09,.12); tone("square",hz(88),t+.09,.35,.12); }
+function sfxBuzz(){ if(AUDIO_FILES.buzz) return playFile(AUDIO_FILES.buzz); if(!ctx) return; const t=ctx.currentTime; tone("sawtooth",130,t,.5,.16,70); tone("square",65,t,.5,.1,45); }
+function sfxWin(){ if(AUDIO_FILES.win) return playFile(AUDIO_FILES.win); if(!ctx) return; const t=ctx.currentTime; [72,76,79,84,79,84,88].forEach((n,i)=>tone("square",hz(n),t+i*.11,.18,.1)); }
+const muteBtn=document.getElementById("mute");
+muteBtn.addEventListener("click",()=>{ muted=!muted; if(master) master.gain.value=muted?0:.5; if(fileMusic) fileMusic.muted=muted;
+  muteBtn.textContent=muted?"SOUND: OFF":"SOUND: ON"; muteBtn.setAttribute("aria-pressed",String(muted)); });
+
+/* ============================================================
+   CHARACTERS: 16x22 pixel sprites. Each string is the middle of a row
+   (cen() centres it). Letters are colours in PAL. Edit to redraw.
+   ============================================================ */
+const PAL={k:"#1b3436",w:"#ffffff",o:"#e76f51",g:"#e9c46a",t:"#2a4d50",r:"#b8553b",y:"#c68a5e",n:"#b57a52",m:"#7a4a32",h:"#2b1a14",b:"#5a3a28"};
+const cen=s=>{const l=Math.floor((16-s.length)/2);return ".".repeat(l)+s+".".repeat(16-s.length-l)};
+const SPR=[
+ /* Balochi man: white pagri (turban), white kameez, teal waistcoat */
+ ["wwwwww","wwtwwwwtww","wwwwwwwwww","kyyyyyyk","kykyykyk","kyyhhyyk","kkyyyykk","wwwwwwwwwwww","wtttwwwwtttw","wtttwoowtttw","wtttwwwwtttw","ywtttwwtttwy",
+  "wwwwwwwwwwww","wwwwwwwwwwww","wwwwwwwwww","wwwwwwwwww","wwww..wwww","wwww..wwww","bbb..bbb"],
+ /* African woman: orange head wrap, gold earrings, kanga wrap in orange, gold and white */
+ ["oooo","oggoggoo","oooooooo","kmmmmmmk","kmkmmkmk","gkmmmmkg","kkmmmmkk","mmmmmmmmmm","moogwoogwoom","moogwoogwoom","mgwoogwoogwm","gwoogwoogwoo",
+  "oogwoogwoogw","gwoogwoogwoo","oogwoogwoogw","gwoogwoogwoo","oogwoogwoo","gwoogwoogw","mm..mm"],
+ /* Sindhi man: topi cap, ajrak shawl (red, teal, white), white shalwar */
+ ["gggggg","gogogogo","oooooooo","knnnnnnk","knknnknk","knnhhnnk","kknnnnkk","rtrwrtrwrtrw","trwrtrwrtrwr","rtrwrtrwrtrw","trwrtrwrtrwr","nrtrwrtrwrtn",
+  "wwwwwwwwww","wwwwwwwwww","wwwwwwwwww","wwww..wwww","wwww..wwww","wwww..wwww","bbb..bbb"]];
+SPR.forEach((rows,i)=>{ const g=document.getElementById("s"+i).getContext("2d"); const all=[...Array(22-rows.length).fill("................"),...rows.map(cen)];
+  all.forEach((row,y)=>[...row].forEach((c,x)=>{ if(PAL[c]){ g.fillStyle=PAL[c]; g.fillRect(x,y,1,1); } })); });
+
+const $=id=>document.getElementById(id);
+function bubble(i,t){ const b=$("b"+i); b.textContent=t; b.classList.remove("on"); void b.offsetWidth; b.classList.add("on"); }
+function clearBubbles(){ [0,1,2].forEach(i=>$("b"+i).classList.remove("on")); }
+function act(cls,list){ [0,1,2].forEach(i=>{ const f=$("f"+i); f.className="fig"; void f.offsetWidth; f.classList.add(cls instanceof Array?cls[i]:cls); }); }
+
+/* ============================================================
+   BACKGROUND SCENES: a low-resolution pixel canvas, one scene per level
+   ============================================================ */
+const SC=$("scene"), S=SC.getContext("2d"); let W=100, H=96, theme=0, lastF=0;
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function fitScene(){ W=Math.max(48,Math.round(H*innerWidth/innerHeight)); SC.width=W; SC.height=H; }
+addEventListener("resize",fitScene); fitScene();
+const rc=(x,y,w,h,c)=>{S.fillStyle=c;S.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));};
+const disc=(x,y,r,c)=>{for(let j=-r;j<=r;j++){const w=Math.floor(Math.sqrt(r*r-j*j));rc(x-w,y+j,w*2+1,1,c);}};
+const bands=(cols,y0,y1)=>{const h=(y1-y0)/cols.length;cols.forEach((c,i)=>rc(0,y0+i*h,W,h+1,c));};
+const SKY=[["#2a4d50","#2f5a5e","#3f6a68","#7a6a56","#b8553b","#e76f51"],["#10252a","#162f33","#1b3436","#223f43"],["#6fb7b0","#80c2ba","#93cdc4","#a6d6cc"],["#3f8f8f","#58a29e","#74b5ac","#93c8bc"],["#0d1f23","#12292d","#1b3436","#2a4d50"]];
+const STARS=Array.from({length:50},(_,i)=>[(i*37%100)/100,(i*53%100)/100]);
+const clouds=(t,c)=>[[0,10,14],[40,18,10],[75,8,16]].forEach(([o,y,w])=>{const x=((t*3+o*2)%(W+40))-20;rc(x,y,w,3,c);rc(x+3,y-2,w-6,2,c);});
+const stars=t=>STARS.forEach(([fx,fy],i)=>{if(Math.sin(t*2.5+i*7)>-.3)rc(fx*W,fy*H*.55,1,1,i%5?"#fff":"#e9c46a");});
+const palm=(x,y,t)=>{rc(x,y-20,2,22,"#7a4a32");const s=Math.round(Math.sin(t+x));[[-8,-22],[-6,-24],[2,-22],[4,-24],[-2,-26]].forEach(([dx,dy],i)=>rc(x+dx+s,y+dy,8,2,i%2?"#2a4d50":"#1b3436"));};
+const bunting=(t,y,cols)=>{for(let x=0;x<W;x+=6){const sag=Math.round(Math.sin(x/W*Math.PI)*5);rc(x,y+sag-1,6,1,"#fff");rc(x+1,y+sag,4,2+Math.round(Math.sin(t*3+x)*.6),cols[(x/6)%cols.length]);}};
+const DRAW=[
+ (t)=>{const hy=Math.round(H*.58);bands(SKY[0],0,hy);clouds(t,"rgba(233,196,106,.5)");disc(W*.68,hy-2+Math.sin(t*.4)*1.5,9,"#e9c46a");
+  for(let y=hy;y<H*.86;y++)rc(0,y,W,1,y%4<2?"#1f5a60":"#24676e");
+  for(let y=hy+4;y<H*.86;y+=5)for(let x=((t*6*(y%2?1:-1))%12)-12;x<W;x+=12)rc(x,y,5,1,"rgba(255,255,255,.45)");
+  rc(0,H*.86,W,H,"#e76f51");rc(0,H*.86,W,2,"#e9c46a");palm(W*.1,H*.88,t);palm(W*.9,H*.9,t+2);},
+ (t)=>{bands(SKY[1],0,H);stars(t);disc(W*.2,14,6,"#e9c46a");disc(W*.2+3,12,6,"#12292d");const gy=Math.round(H*.72),sx=W*.55;rc(0,gy,W,H,"#142a2d");
+  rc(sx-14,gy-14,28,14,"#f1e9d6");for(let j=0;j<12;j++){const w=Math.floor(Math.sqrt(144-j*j));rc(sx-w,gy-15-j,w*2,1,"#e9c46a");}rc(sx,gy-31,1,4,"#e9c46a");rc(sx-3,gy-8,6,8,"#1b3436");
+  [-20,20].forEach(dx=>{rc(sx+dx,gy-18,1,6,"#fff");disc(sx+dx,gy-11,2,Math.sin(t*9+dx)>0?"#e76f51":"#e9c46a");});bunting(t,6,["#e76f51","#e9c46a"]);},
+ (t)=>{bands(SKY[2],0,H);clouds(t,"#fff");const gy=Math.round(H*.78);[.06,.38,.7].forEach((f,k)=>{const x=W*f;for(let i=0;i<8;i++)rc(x+i*4,gy-22,4,5,i%2?"#fff":"#e76f51");
+  rc(x,gy-17,32,17,k===1?"#e9c46a":"#2a4d50");rc(x+4,gy-11,4,4,"#e76f51");rc(x+12,gy-11,4,4,"#fff");rc(x+20,gy-11,4,4,"#e9c46a");});
+  rc(0,gy,W,H,"#e9c46a");rc(0,gy,W,2,"#b8553b");bunting(t,12,["#e76f51","#e9c46a","#fff","#2a4d50"]);},
+ (t)=>{bands(SKY[3],0,H*.62);disc(W*.8,14,7,"#e9c46a");clouds(t,"rgba(255,255,255,.8)");rc(0,H*.62,W,H,"#2f5a5e");const px=W*.15,py=H*.72;
+  rc(px,py,W*.7,H*.2,"#24676e");rc(px-2,py+2,W*.7+4,H*.16,"#24676e");for(let i=0;i<5;i++)rc(px+((t*5+i*13)%(W*.6)),py+3+i*3,6,1,"#6bb39f");
+  const cx=px+8+(Math.sin(t*.8)+1)*W*.18;rc(cx,py+6,13,3,"#6bb39f");rc(cx-5,py+6,6,2,"#6bb39f");rc(cx-2,py+5,2,1,"#fff");rc(cx+4,py+5,1,1,"#1b3436");rc(cx+9,py+5,1,1,"#1b3436");
+  palm(W*.07,H*.66,t);palm(W*.93,H*.66,t+1);},
+ (t)=>{bands(SKY[4],0,H);stars(t);disc(W*.82,12,4,"#e9c46a");for(let x=0;x<W;x++){rc(x,H*.7+Math.sin(x*.09)*4,1,H,"#b8553b");rc(x,H*.8+Math.sin(x*.06+2)*4,1,H,"#e76f51");}
+  const fx=W*.5,fy=H*.86;rc(fx-6,fy,12,2,"#7a4a32");for(let i=-3;i<=3;i++){const h=8+Math.sin(t*12+i*2)*3-Math.abs(i);rc(fx+i*2,fy-h,2,h,"#e76f51");rc(fx+i*2,fy-h*.6,2,h*.6,"#e9c46a");}
+  rc(fx-1,fy-4,2,4,"#fff");for(let i=0;i<8;i++)rc(fx+Math.sin(t*3+i*5)*7,fy-((t*14+i*9)%30),1,1,"#e9c46a");}
+];
+function frame(ts){ if(ts-lastF>80){ lastF=ts; DRAW[theme](reduce?0:ts/1000); } requestAnimationFrame(frame); }
+requestAnimationFrame(frame);
+
+/* ============================================================
+   GAME LOGIC
+   ============================================================ */
+const POINTS=100, pad=n=>String(n).padStart(4,"0");
+let idx=0, locked=false, score=0, POS=[0,1,0,1,0]; /* POS = which button (0 first, 1 second) holds the right answer on each level */
+const screens=["title","quiz","over","win"];
+function show(n){ screens.forEach(s=>$("screen-"+s).classList.toggle("hidden",s!==n)); if(n!=="win") stopConfetti(); }
+function drawPips(){ const b=$("pips"); b.textContent=""; QUESTIONS.forEach((_,i)=>{ const d=document.createElement("div"); d.className="pip"+(i<idx?" done":i===idx?" now":""); b.appendChild(d); }); }
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function banner(t){ const d=document.createElement("div"); d.className="banner"; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),1550); }
+
+function renderQuestion(){
+  locked=false; const it=QUESTIONS[idx]; theme=idx; transpose=[0,3,5,-2,7][idx];
+  $("who").textContent="LEVEL "+(idx+1)+" · "+it.lvl+" · "+it.who; $("question").textContent=it.q;
+  const o=$("opts"); o.textContent="";
+  (POS[idx]===0?[...it.a.filter(a=>a.ok),...it.a.filter(a=>!a.ok)]:[...it.a.filter(a=>!a.ok),...it.a.filter(a=>a.ok)]).forEach((a,i)=>{ const b=document.createElement("button"); b.type="button"; b.className="opt"; b.textContent=(i+1)+". "+a.t; b.addEventListener("click",()=>answer(b,a.ok)); o.appendChild(b); });
+  drawPips(); show("quiz"); banner("LEVEL "+(idx+1)+"\n"+it.lvl); clearBubbles(); bubble(it.host,it.line);
+}
+function answer(btn,ok){
+  if(locked) return; locked=true; document.querySelectorAll(".opt").forEach(b=>b.disabled=true);
+  if(ok){ btn.classList.add("right"); sfxCoin(); celebrate(btn); setTimeout(()=>{ idx++; idx>=QUESTIONS.length?win():renderQuestion(); },1100); }
+  else { btn.classList.add("wrong"); sfxBuzz(); ["Arre!","Pole!","Haye!"].forEach((t,i)=>bubble(i,t)); act("shake");
+    setTimeout(()=>{ $("overScore").textContent=pad(score); show("over"); },1000); }
+}
+/* Characters cheer in their own languages and high-five toward the middle */
+function cheer(){ ["Shabaash!","Hongera!","Wah wah!"].forEach((t,i)=>bubble(i,t)); act(["lr","hop","ll"]); }
+function win(){ stopPop(); drawPips(); $("finalScore").textContent="FINAL SCORE "+pad(score); cheer(); show("win"); sfxWin(); startConfetti(); }
+function begin(){ idx=0; score=0; POS=shuffle([0,0,1,1,Math.round(Math.random())]); /* new random mix every game: never all the same position */ $("score").textContent=pad(0); renderQuestion(); }
+$("start").addEventListener("click",()=>{ initAudio(); if(ctx&&ctx.state==="suspended") ctx.resume(); startMusic(); begin(); });
+$("retry").addEventListener("click",begin); $("again").addEventListener("click",begin);
+document.addEventListener("keydown",e=>{ if(locked||$("screen-quiz").classList.contains("hidden")) return; const n=parseInt(e.key,10),b=document.querySelectorAll(".opt"); if(n>=1&&n<=b.length) b[n-1].click(); });
+drawPips();
+[["Salaam!"],["Jambo!"],["Welcome!"]].forEach((t,i)=>setTimeout(()=>bubble(i,t[0]),400+i*500)); /* title-screen greetings */
+
+/* ============================================================
+   CELEBRATION and CONFETTI
+   ============================================================ */
+const cv=$("confetti"), cx=cv.getContext("2d"); let bits=[], raf=null, pops=[], popRaf=null;
+const COLORS=["#e76f51","#e9c46a","#ffffff","#6bb39f"];
+function fit(){ cv.width=innerWidth; cv.height=innerHeight; } addEventListener("resize",fit);
+function celebrate(btn){
+  score+=POINTS; const s=$("score"); s.textContent=pad(score); s.classList.remove("bump"); void s.offsetWidth; s.classList.add("bump");
+  const r=btn.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2, w=["BOOM!","YES!","NICE!","BRAVO!"][Math.floor(Math.random()*4)];
+  const f=document.createElement("div"); f.className="float"; f.textContent="+"+POINTS+" "+w; f.style.left=x+"px"; f.style.top=y+"px"; document.body.appendChild(f); setTimeout(()=>f.remove(),950);
+  cheer(); burst(x,y);
+}
+function burst(x,y){ for(let i=0;i<60;i++){ const a=Math.random()*6.28, sp=2+Math.random()*5; pops.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-3,s:4+Math.floor(Math.random()*3)*3,c:COLORS[i%4],life:60}); } fit(); if(!popRaf) popLoop(); }
+function popLoop(){ cx.clearRect(0,0,cv.width,cv.height); pops.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.25;p.life--;cx.fillStyle=p.c;cx.fillRect(Math.round(p.x),Math.round(p.y),p.s,p.s);});
+  pops=pops.filter(p=>p.life>0); popRaf=pops.length?requestAnimationFrame(popLoop):null; }
+function stopPop(){ pops=[]; cancelAnimationFrame(popRaf); popRaf=null; }
+function startConfetti(){ fit(); bits=Array.from({length:reduce?40:160},()=>({x:Math.random()*cv.width,y:-Math.random()*cv.height,s:6+Math.floor(Math.random()*3)*4,v:2+Math.random()*3,sw:Math.random()*6,ph:Math.random()*6,c:COLORS[Math.floor(Math.random()*4)]})); cancelAnimationFrame(raf); loop(); }
+function loop(){ cx.clearRect(0,0,cv.width,cv.height); bits.forEach(b=>{b.y+=b.v;b.ph+=.05;if(b.y>cv.height){b.y=-10;b.x=Math.random()*cv.width;}cx.fillStyle=b.c;cx.fillRect(Math.round(b.x+Math.sin(b.ph)*b.sw),Math.round(b.y),b.s,b.s);}); raf=requestAnimationFrame(loop); }
+function stopConfetti(){ cancelAnimationFrame(raf); cx.clearRect(0,0,cv.width,cv.height); }
+</script>
+</body>
+</html>
